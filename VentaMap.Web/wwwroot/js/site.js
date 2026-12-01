@@ -838,7 +838,10 @@
     const action = readPendingAuthAction();
     if (!action) return;
 
-    if (action.returnUrl && action.returnUrl !== getCurrentReturnUrl()) {
+    // Los fragmentos (#...) no llegan al servidor durante el login y pueden
+    // perderse al volver. La acción sigue perteneciendo a esta pantalla si la
+    // ruta y los parámetros coinciden.
+    if (action.returnUrl && action.returnUrl.split("#")[0] !== getCurrentReturnUrl().split("#")[0]) {
       return;
     }
 
