@@ -851,6 +851,25 @@
 
     if (action.type === "favorite-toggle") {
       await openFavoriteModalByPayload(action);
+      return;
+    }
+
+    if (action.type === "price-alert-toggle") {
+      const publicationId = Number(action.publicationId);
+      if (!Number.isInteger(publicationId) || publicationId <= 0) return;
+
+      const response = await fetch("/api/content/price-alerts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Requested-With": "fetch" },
+        body: JSON.stringify({ publicationId })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.isSubscribed) {
+        ventamapFlashMessage = result.message || "No se pudo activar la alerta.";
+        return;
+      }
+
+      await openPublicationPreview?.(`/api/content/details/${encodeURIComponent(publicationId)}`);
     }
   }
 
@@ -2813,7 +2832,16 @@
     const result = await response.json().catch(() => ({}));
     delete button.dataset.loading;
     if (response.status === 401) {
-      showAuthRequiredModal({ title: "Iniciá sesión para recibir alertas", message: result.message || "Registrate o ingresá para avisarte cuando baje el precio.", showRegister: true, showLogin: true });
+      showAuthRequiredModal({
+        title: "Iniciá sesión para recibir alertas",
+        message: result.message || "Registrate o ingresá para avisarte cuando baje el precio.",
+        showRegister: true,
+        showLogin: true,
+        pendingAction: {
+          type: "price-alert-toggle",
+          publicationId: Number(button.dataset.publicationId)
+        }
+      });
       return;
     }
     if (!response.ok) { ventamapFlashMessage = result.message || "No se pudo actualizar la alerta."; return; }
