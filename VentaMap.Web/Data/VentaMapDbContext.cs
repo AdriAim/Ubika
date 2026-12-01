@@ -22,6 +22,7 @@ public class VentaMapDbContext(DbContextOptions<VentaMapDbContext> options) : Db
     public DbSet<SharedPublicationList> SharedPublicationLists => Set<SharedPublicationList>();
     public DbSet<SharedPublicationListItem> SharedPublicationListItems => Set<SharedPublicationListItem>();
     public DbSet<PublicationFavorite> PublicationFavorites => Set<PublicationFavorite>();
+    public DbSet<PublicationPriceAlert> PublicationPriceAlerts => Set<PublicationPriceAlert>();
     public DbSet<PublicationView> PublicationViews => Set<PublicationView>();
     public DbSet<SiteVisit> SiteVisits => Set<SiteVisit>();
     public DbSet<SiteExperienceEvent> SiteExperienceEvents => Set<SiteExperienceEvent>();
@@ -378,6 +379,18 @@ public class VentaMapDbContext(DbContextOptions<VentaMapDbContext> options) : Db
 
         modelBuilder.Entity<PublicationFavorite>()
             .HasIndex(x => x.CreatedAtUtc);
+
+        modelBuilder.Entity<PublicationPriceAlert>()
+            .HasOne(x => x.Publication)
+            .WithMany(x => x.PriceAlerts)
+            .HasForeignKey(x => x.PublicationId);
+        modelBuilder.Entity<PublicationPriceAlert>()
+            .HasOne(x => x.User)
+            .WithMany(x => x.PublicationPriceAlerts)
+            .HasForeignKey(x => x.UserId);
+        modelBuilder.Entity<PublicationPriceAlert>()
+            .HasIndex(x => new { x.PublicationId, x.UserId })
+            .IsUnique();
 
         modelBuilder.Entity<PublicationView>()
             .HasOne(x => x.Publication)

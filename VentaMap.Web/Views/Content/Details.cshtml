@@ -104,6 +104,10 @@ else
                     <i class="fa-solid fa-share-nodes" aria-hidden="true"></i>
                     Compartir
                 </button>
+                <button type="button" class="ghost-pill price-alert-toggle @(Model.IsPriceAlertSubscribed ? "is-active" : "")" data-price-alert-toggle data-publication-id="@publication.Id">
+                    <i class="fa-solid fa-bell" aria-hidden="true"></i>
+                    @(Model.IsPriceAlertSubscribed ? "Alerta de baja de precio activada" : "Quiero que me avisen si baja de precio")
+                </button>
             </div>
         </div>
         <div class="price-panel" id="publication-start">

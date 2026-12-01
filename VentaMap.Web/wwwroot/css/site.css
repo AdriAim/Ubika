@@ -3234,6 +3234,14 @@ textarea:focus {
   color: #7a5600;
 }
 
+.price-alert-toggle.is-active,
+.price-alert-toggle:disabled {
+  color: #14804a;
+  border-color: rgba(20, 128, 74, 0.28);
+  background: rgba(36, 173, 92, 0.1);
+  opacity: 1;
+}
+
 .gallery-title-overlay {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -5846,14 +5854,22 @@ a.map-advertiser-card:focus-visible {
 }
 
 .my-publications-view-gallery .publication-admin-stats {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
   min-width: 0;
   width: 100%;
 }
 
 .my-publications-view-gallery .publication-admin-stat {
-  padding: 0.55rem 0.65rem;
+  grid-template-rows: 1fr auto;
+  min-width: 0;
+  padding: 0.5rem;
   border-radius: 14px;
+}
+
+.my-publications-view-gallery .publication-admin-stat-label {
+  font-size: 0.68rem;
+  overflow-wrap: anywhere;
 }
 
 .my-publications-view-gallery .publication-admin-actions {

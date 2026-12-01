@@ -23,6 +23,7 @@ public partial class ContentController(
     PublicationCategoryFieldService publicationCategoryFieldService,
     ReportService reportService,
     FavoriteService favoriteService,
+    PriceAlertService priceAlertService,
     SuggestionService suggestionService,
     CloudflareR2ImageStorageService imageStorageService,
     CurrentUserAccessor currentUserAccessor,
@@ -822,10 +823,22 @@ public partial class ContentController(
             MapLocationLabel = mapLocationLabel,
             IsAuthenticated = currentUserAccessor.IsAuthenticated,
             CurrentUserId = currentUserAccessor.UserId,
+            IsPriceAlertSubscribed = publication is not null && currentUserAccessor.UserId is int userId && await priceAlertService.IsSubscribedAsync(userId, publication.Id),
             AdvertiserReviews = advertiserReviews
         };
 
         return PartialView("~/Views/Content/Details.cshtml", model);
+    }
+
+    [HttpPost("price-alerts")]
+    public async Task<IActionResult> SubscribePriceAlert([FromBody] AddFavoriteRequest request)
+    {
+        if (currentUserAccessor.UserId is not int userId)
+            return Unauthorized(new { message = "Tenés que iniciar sesión para recibir alertas de precio." });
+        var result = await priceAlertService.ToggleAsync(userId, request.PublicationId);
+        return result.Found
+            ? Ok(new { isSubscribed = result.IsSubscribed, message = result.IsSubscribed ? "Te avisaremos por correo si baja el precio." : "La alerta de precio fue desactivada." })
+            : NotFound(new { message = "El anuncio ya no está disponible." });
     }
 
     private async Task<string?> ResolveMapLocationLabelAsync(Publication publication)

@@ -98,6 +98,7 @@ public class ApplicationUser
 
     public List<FavoriteList> FavoriteLists { get; set; } = [];
     public List<PublicationFavorite> PublicationFavorites { get; set; } = [];
+    public List<PublicationPriceAlert> PublicationPriceAlerts { get; set; } = [];
     public List<Publication> Publications { get; set; } = [];
     public List<PublicationView> PublicationViews { get; set; } = [];
     public List<PublicationReport> Reports { get; set; } = [];

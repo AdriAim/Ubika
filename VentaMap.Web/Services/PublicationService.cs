@@ -10,6 +10,7 @@ public class PublicationService(
     CloudflareR2ImageStorageService imageStorageService,
     BillingService billingService,
     VentaMapParameterService parameters,
+    PriceAlertService priceAlertService,
     ILogger<PublicationService> logger,
     IConfiguration configuration)
 {
@@ -143,12 +144,21 @@ public class PublicationService(
             return [];
         }
 
+        var publicationIds = publications.Select(x => x.Id).ToList();
+        var priceAlertCounts = await db.PublicationPriceAlerts
+            .AsNoTracking()
+            .Where(x => publicationIds.Contains(x.PublicationId))
+            .GroupBy(x => x.PublicationId)
+            .Select(x => new { PublicationId = x.Key, Count = x.Count() })
+            .ToDictionaryAsync(x => x.PublicationId, x => x.Count);
+
         return publications
             .Select(publication => new MyPublicationAdminItemViewModel
             {
                 Publication = publication,
                 UniqueViewCount = publication.UniqueViewCount,
-                UniqueFavoriteCount = publication.UniqueFavoriteCount
+                UniqueFavoriteCount = publication.UniqueFavoriteCount,
+                PriceAlertCount = priceAlertCounts.GetValueOrDefault(publication.Id)
             })
             .ToList();
     }
@@ -690,6 +700,7 @@ public class PublicationService(
             .Select(user => user.IsCompany)
             .FirstOrDefaultAsync();
 
+        var previousPrice = publication.Price;
         publication.Group = input.Group;
         publication.CategoryId = input.CategoryId;
         publication.Title = input.Title.Trim();
@@ -748,6 +759,7 @@ public class PublicationService(
         }
 
         await db.SaveChangesAsync();
+        await priceAlertService.NotifyPriceReductionAsync(publication, previousPrice);
         await SafeDeleteMediaFromStorageAsync(removedMediaUrls);
         return true;
     }

@@ -193,6 +193,7 @@ builder.Services.AddScoped<PublicationCategoryService>();
 builder.Services.AddScoped<PublicationCategoryFieldService>();
 builder.Services.AddScoped<ReportService>();
 builder.Services.AddScoped<FavoriteService>();
+builder.Services.AddScoped<PriceAlertService>();
 builder.Services.AddScoped<SharedPublicationListService>();
 builder.Services.AddScoped<SuggestionService>();
 builder.Services.AddScoped<VentaMapParameterService>();
@@ -414,6 +415,7 @@ static async Task EnsureDatabaseSchemaAsync(VentaMapDbContext db, IWebHostEnviro
         await EnsurePublicationExpirationSchemaAsync(connection);
         await EnsureBillingSchemaAsync(connection);
         await EnsurePublicationFavoritesSchemaAsync(connection);
+        await EnsurePublicationPriceAlertsSchemaAsync(connection);
         await EnsurePublicationAnalyticsSchemaAsync(connection);
         await EnsureExpressAiSchemaAsync(connection);
         await EnsureSiteAnalyticsSchemaAsync(connection);
@@ -1097,6 +1099,23 @@ static async Task EnsurePublicationFavoritesSchemaAsync(System.Data.Common.DbCon
     await EnsureIndexAsync(connection, "PublicationFavorites", "IX_PublicationFavorites_PublicationId_UserId", "CREATE UNIQUE INDEX `IX_PublicationFavorites_PublicationId_UserId` ON `PublicationFavorites` (`PublicationId`, `UserId`)");
     await EnsureIndexAsync(connection, "PublicationFavorites", "IX_PublicationFavorites_CreatedAtUtc", "CREATE INDEX `IX_PublicationFavorites_CreatedAtUtc` ON `PublicationFavorites` (`CreatedAtUtc`)");
     await EnsureIndexAsync(connection, "PublicationFavorites", "IX_PublicationFavorites_UserId", "CREATE INDEX `IX_PublicationFavorites_UserId` ON `PublicationFavorites` (`UserId`)");
+}
+
+static async Task EnsurePublicationPriceAlertsSchemaAsync(System.Data.Common.DbConnection connection)
+{
+    await ExecuteNonQueryAsync(connection,
+        """
+        CREATE TABLE IF NOT EXISTS `PublicationPriceAlerts` (
+            `Id` int NOT NULL AUTO_INCREMENT,
+            `PublicationId` int NOT NULL,
+            `UserId` int NOT NULL,
+            `CreatedAtUtc` datetime(6) NOT NULL,
+            CONSTRAINT `PK_PublicationPriceAlerts` PRIMARY KEY (`Id`),
+            CONSTRAINT `FK_PublicationPriceAlerts_Publications_PublicationId` FOREIGN KEY (`PublicationId`) REFERENCES `Publications` (`Id`) ON DELETE CASCADE,
+            CONSTRAINT `FK_PublicationPriceAlerts_Users_UserId` FOREIGN KEY (`UserId`) REFERENCES `Users` (`Id`) ON DELETE CASCADE
+        ) CHARACTER SET=utf8mb4;
+        """);
+    await EnsureIndexAsync(connection, "PublicationPriceAlerts", "IX_PublicationPriceAlerts_PublicationId_UserId", "CREATE UNIQUE INDEX `IX_PublicationPriceAlerts_PublicationId_UserId` ON `PublicationPriceAlerts` (`PublicationId`, `UserId`)");
 }
 
 static async Task EnsurePublicationAnalyticsSchemaAsync(System.Data.Common.DbConnection connection)

@@ -81,6 +81,7 @@ public class Publication
     public List<FavoriteListItem> FavoriteListItems { get; set; } = [];
     public List<SharedPublicationListItem> SharedPublicationListItems { get; set; } = [];
     public List<PublicationFavorite> Favorites { get; set; } = [];
+    public List<PublicationPriceAlert> PriceAlerts { get; set; } = [];
     public List<PublicationView> Views { get; set; } = [];
     public List<VerifiedOperation> VerifiedOperations { get; set; } = [];
     public PublicationCreationDevice? CreationDevice { get; set; }

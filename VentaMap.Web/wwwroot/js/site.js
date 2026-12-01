@@ -2801,6 +2801,28 @@
     });
   }
 
+  document.addEventListener("click", async event => {
+    const button = event.target.closest("[data-price-alert-toggle]");
+    if (!button || button.dataset.loading === "true") return;
+    button.dataset.loading = "true";
+    const response = await fetch("/api/content/price-alerts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Requested-With": "fetch" },
+      body: JSON.stringify({ publicationId: Number(button.dataset.publicationId) })
+    });
+    const result = await response.json().catch(() => ({}));
+    delete button.dataset.loading;
+    if (response.status === 401) {
+      showAuthRequiredModal({ title: "Iniciá sesión para recibir alertas", message: result.message || "Registrate o ingresá para avisarte cuando baje el precio.", showRegister: true, showLogin: true });
+      return;
+    }
+    if (!response.ok) { ventamapFlashMessage = result.message || "No se pudo actualizar la alerta."; return; }
+    button.classList.toggle("is-active", result.isSubscribed);
+    button.innerHTML = result.isSubscribed
+      ? '<i class="fa-solid fa-bell" aria-hidden="true"></i> Alerta de baja de precio activada'
+      : '<i class="fa-solid fa-bell" aria-hidden="true"></i> Quiero que me avisen si baja de precio';
+  });
+
   function initFavoritesPage() {
     const container = document.querySelector("[data-favorites-page-results]");
     if (!container || container.dataset.bound === "true") return;

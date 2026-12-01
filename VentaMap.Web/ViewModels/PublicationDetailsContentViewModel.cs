@@ -13,5 +13,6 @@ public class PublicationDetailsContentViewModel
     public string? MapLocationLabel { get; set; }
     public bool IsAuthenticated { get; set; }
     public int? CurrentUserId { get; set; }
+    public bool IsPriceAlertSubscribed { get; set; }
     public UserReviewSummary? AdvertiserReviews { get; set; }
 }
